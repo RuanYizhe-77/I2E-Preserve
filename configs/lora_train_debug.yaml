@@ -1,0 +1,44 @@
+model:
+  pretrained_model_name_or_path: timbrooks/instruct-pix2pix
+  cache_dir: weights/hf
+  revision: null
+  train_text_encoder: false
+  train_vae: false
+  train_unet_lora: true
+  lora_rank: 4
+  lora_alpha: 8
+  lora_dropout: 0.0
+  target_modules:
+    - to_q
+    - to_k
+    - to_v
+    - to_out.0
+
+data:
+  train_jsonl: data/magicbrush/subsets/magicbrush_train_20.jsonl
+  resolution: 256
+  center_crop: true
+  random_flip: false
+  max_train_samples: 20
+
+training:
+  output_dir: outputs/lora_checkpoints/debug
+  seed: 42
+  train_batch_size: 1
+  gradient_accumulation_steps: 1
+  mixed_precision: fp16
+  learning_rate: 1.0e-4
+  lr_scheduler: constant
+  lr_warmup_steps: 0
+  max_train_steps: 10
+  checkpointing_steps: 5
+  validation_steps: 5
+  gradient_checkpointing: true
+  max_grad_norm: 1.0
+  dataloader_num_workers: 0
+  use_8bit_adam: false
+  allow_tf32: false
+
+logging:
+  log_with: tensorboard
+  report_to_wandb: false

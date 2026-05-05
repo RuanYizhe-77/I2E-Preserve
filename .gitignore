@@ -1,0 +1,37 @@
+# Local datasets and generated artifacts
+data/*
+!data/README.md
+!data/i2ebench/
+data/i2ebench/**
+!data/i2ebench/.gitkeep
+outputs/*
+!outputs/README.md
+logs/*
+!logs/.gitkeep
+checkpoints/
+weights/
+
+# Model weight files
+*.safetensors
+*.bin
+*.ckpt
+*.pt
+*.pth
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Environment and editor state
+.env
+.venv/
+venv/
+.DS_Store
+*.swp
+
+# Private notes and interview prep generated locally
+docs_private/

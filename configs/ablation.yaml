@@ -1,0 +1,26 @@
+base_config: configs/i2e_preserve.yaml
+
+ablation:
+  num_candidates: 4
+  methods:
+    - ip2p_single
+    - ip2p_random_k
+    - ip2p_clip_only
+    - ip2p_preserve_only
+    - ip2p_fixed_rerank
+    - ip2p_adaptive_guidance_only
+    - i2e_preserve_full
+
+generation:
+  guidance_scale: 7.5
+  image_guidance_scale: 1.5
+  num_inference_steps: 30
+  seed: 42
+  max_image_size: 512
+
+scoring:
+  alpha: 0.45
+  beta: 0.35
+  gamma: 0.20
+  change_sigma: 0.15
+  random_seed: 0

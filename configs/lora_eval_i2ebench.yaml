@@ -1,0 +1,31 @@
+model:
+  model_id: timbrooks/instruct-pix2pix
+  cache_dir: weights/hf
+  lora_path: outputs/lora_checkpoints/ip2p_lora_r8/latest
+  device: auto
+  dtype: auto
+  enable_xformers: true
+  enable_attention_slicing: true
+
+generation:
+  guidance_scale: 7.5
+  image_guidance_scale: 1.5
+  num_inference_steps: 50
+  seed: 42
+  max_image_size: 512
+
+method:
+  num_candidates: 4
+  seeds: [42, 43, 44, 45]
+
+metrics:
+  clip:
+    enabled: true
+    model_name: ViT-B-32
+    pretrained: laion2b_s34b_b79k
+    cache_dir: weights/hf/open_clip
+    device: auto
+  lpips:
+    enabled: false
+    net: alex
+    device: auto

@@ -1,0 +1,25 @@
+# Verified for Step 1 InstructPix2Pix in the existing cat-sam torch==1.13.1 environment.
+# FLUX.1 Kontext may require a newer Diffusers build in a separate optional environment.
+diffusers==0.30.3
+transformers
+accelerate
+safetensors
+pillow
+opencv-python
+numpy
+pandas
+tqdm
+pyyaml
+matplotlib
+scikit-image
+scikit-learn
+lpips
+open_clip_torch
+huggingface_hub
+gdown
+datasets
+peft
+tensorboard
+
+# Optional lightweight demo UI.
+gradio

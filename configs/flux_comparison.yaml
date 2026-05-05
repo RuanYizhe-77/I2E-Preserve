@@ -1,0 +1,22 @@
+enabled: false
+
+model:
+  model_id: black-forest-labs/FLUX.1-Kontext-dev
+  cache_dir: weights/hf
+  device: auto
+  dtype: bfloat16
+  enable_cpu_offload: true
+
+generation:
+  guidance_scale: 2.5
+  num_inference_steps: 28
+  seed: 42
+  max_image_size: 768
+
+method:
+  num_candidates: 1
+  seeds: [42]
+
+notes:
+  - FLUX.1 Kontext is gated and large.
+  - Keep enabled=false unless access, dependencies, and GPU memory are confirmed.
