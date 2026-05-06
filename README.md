@@ -10,6 +10,97 @@ Adaptive guidance + preservation-aware candidate reranking
 
 Step 3 adds lightweight LoRA training only. It freezes the VAE, text encoder, and base UNet weights, then trains a small set of UNet attention adapters on MagicBrush-style paired editing data. It does not full fine-tune InstructPix2Pix and does not train FLUX.
 
+## Results Snapshot
+
+This repository includes a completed 100-sample comparison across the baseline, Step 2 inference method, and Step 3 LoRA method. The tracked result grids are intentionally small enough for GitHub; the full generated outputs, logs, local datasets, and LoRA weights stay ignored under `outputs/`, `logs/`, `data/`, and `weights/`.
+
+Important evaluation scope:
+
+- The current 100-sample result uses the first prepared I2EBench subset, which is `BGReplacement / Scenery`.
+- Metrics are local proxy metrics, not official I2EBench leaderboard scores.
+- Higher is better for `instruction_alignment`, `source_preservation`, `ssim`, `change_balance`, and `composite_score`.
+- `change_magnitude` is descriptive: too low can mean under-editing, too high can mean over-editing.
+
+### Headline
+
+On the 100-sample `BGReplacement` subset, Step 3 improves over the fixed InstructPix2Pix baseline by the local composite score:
+
+```text
+ip2p_baseline_100      composite = 0.6167
+ip2p_lora_fixed_100    composite = 0.6291
+ip2p_lora_rerank_100   composite = 0.6336  <- best local proxy score
+```
+
+The best method is **InstructPix2Pix LoRA + adaptive guidance + preservation-aware reranking**. It improves the composite proxy score by `+0.0169` absolute over the baseline, about `+2.75%` relative on this subset.
+
+### Main Score Table
+
+| Method | Samples | Instruction alignment | Source preservation | SSIM | Change magnitude | Change balance | Composite |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ip2p_baseline_100` | 100 | 0.2067 | **0.6145** | **0.4823** | 0.3855 | 0.6507 | 0.6167 |
+| `i2e_preserve_100` | 100 | **0.2750** | 0.5032 | 0.3653 | 0.4968 | 0.7523 | 0.6135 |
+| `ip2p_lora_fixed_100` | 100 | 0.1661 | **0.6198** | 0.4733 | 0.3802 | 0.7490 | 0.6291 |
+| `ip2p_lora_rerank_100` | 100 | 0.2272 | 0.5677 | 0.4257 | 0.4323 | **0.7942** | **0.6336** |
+
+### Delta Against Baseline
+
+| Method | Composite delta | Relative composite delta | Alignment delta | Preservation delta | Interpretation |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `i2e_preserve_100` | -0.0033 | -0.53% | +0.0683 | -0.1113 | Stronger instruction following, but more source drift. |
+| `ip2p_lora_fixed_100` | +0.0124 | +2.01% | -0.0405 | +0.0053 | More conservative edits; better preservation and composite. |
+| `ip2p_lora_rerank_100` | **+0.0169** | **+2.75%** | +0.0205 | -0.0468 | Best balance of following, preserving, and changing enough. |
+
+### What The Results Mean
+
+The baseline preserves the source image well, but it often under-edits or misses background instructions. The Step 2 reranking method pushes harder toward instruction following, which raises CLIP instruction alignment but can damage preservation. The LoRA fixed model is more conservative after MagicBrush adaptation and improves the overall composite score mainly through preservation and change balance. The full Step 3 method combines LoRA with candidate reranking; it gives up some preservation compared with the single LoRA output, but gains enough instruction alignment and change balance to become the best local proxy method.
+
+The result is not a SOTA claim. It is a reproducible research-engineering demo showing that lightweight LoRA adaptation plus inference-time reranking can improve this local metric trade-off on a 100-sample I2EBench subset.
+
+### Qualitative Examples
+
+Each row shows:
+
+```text
+source | instruction | ip2p_baseline | i2e_preserve | ip2p_lora_fixed | ip2p_lora_rerank
+```
+
+Page 1:
+
+![Qualitative comparison page 1](assets/results/qualitative_grid_step2_step3_100_page1.png)
+
+Page 2:
+
+![Qualitative comparison page 2](assets/results/qualitative_grid_step2_step3_100_page2.png)
+
+Page 3:
+
+![Qualitative comparison page 3](assets/results/qualitative_grid_step2_step3_100_page3.png)
+
+Page 4:
+
+![Qualitative comparison page 4](assets/results/qualitative_grid_step2_step3_100_page4.png)
+
+Page 5:
+
+![Qualitative comparison page 5](assets/results/qualitative_grid_step2_step3_100_page5.png)
+
+### Training Snapshot
+
+| Item | Value |
+| --- | --- |
+| Base model | `timbrooks/instruct-pix2pix` |
+| Training data | MagicBrush-style paired editing data |
+| Train samples | 5,000 |
+| Train steps | 5,000 |
+| GPUs | 3 x V100 32GB via Accelerate |
+| Precision | fp16 |
+| LoRA rank | 8 |
+| Trainable parameters | 1,594,368 |
+| Total UNet parameters | 861,126,852 |
+| Trainable fraction | 0.185% |
+
+Detailed tracked result page: [docs/results.md](docs/results.md)
+
 ## Benchmark
 
 I2EBench is a public benchmark for instruction-based image editing with original and diverse edit instructions across dimensions such as `ColorAlteration`, `ObjectRemoval`, `Replacement`, `BGReplacement`, `StyleAlteration`, and low-level enhancement tasks.
